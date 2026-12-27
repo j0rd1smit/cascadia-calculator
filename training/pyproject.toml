@@ -1,0 +1,111 @@
+[tool.poetry]
+name = "cascadia-score-calculator"
+version = "0.1.0"
+description = ""
+authors = ["Jordi Smit <j0rd1smit@users.noreply.github.com>"]
+license = "AGPL-3.0-only"
+readme = "README.md"
+packages = [{ include = "cascadia_score_calculator" }]
+
+[tool.poetry.dependencies]
+python = "3.11.*"
+pillow = "^10.2.0"
+numpy = "1.23.5"
+shapely = "^2.0.2"
+tqdm = "^4.66.2"
+invoke = "^2.2.0"
+imagehash = "^4.3.1"
+python-dotenv = "^1.0.1"
+pyyaml = "^6.0.2"
+
+[tool.poetry.group.training.dependencies]
+opencv-contrib-python = "^4.10.0.84"
+ultralytics = "^8.2.66"
+matplotlib = "^3.8.2"
+scikit-learn = "^1.5.1"
+
+[tool.poetry.group.dev.dependencies]
+jupyter = "^1.0.0"
+ruff = "^0.2.2"
+pytest = "^8.0"
+
+[tool.poetry.group.export.dependencies]
+onnx = "^1.12.0"
+tensorflow = ">=2.0.0, <2.17.0"
+tensorflowjs = ">=4.0.0"
+h5py = "3.11.0"
+flatbuffers = ">=23.5.26,<100"
+tensorflow-decision-forests = "1.9.0"
+
+[tool.poetry.group.azureml.dependencies]
+azure-identity = "^1.15.0"
+mlflow-skinny = "^2.10.2"
+azure-ai-ml = "^1.13.0"
+azureml-mlflow = "^1.45.0"
+
+[tool.poetry.group.roboflow.dependencies]
+roboflow = "^1.1.30"
+
+[tool.poetry.group.labe_studio.dependencies]
+label-studio-sdk = "^0.0.34"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+# Exclude a variety of commonly ignored directories.
+exclude = [
+    ".bzr",
+    ".direnv",
+    ".eggs",
+    ".git",
+    ".git-rewrite",
+    ".hg",
+    ".ipynb_checkpoints",
+    ".mypy_cache",
+    ".nox",
+    ".pants.d",
+    ".pyenv",
+    ".pytest_cache",
+    ".pytype",
+    ".ruff_cache",
+    ".svn",
+    ".tox",
+    ".venv",
+    ".vscode",
+    "__pypackages__",
+    "_build",
+    "buck-out",
+    "build",
+    "dist",
+    "node_modules",
+    "site-packages",
+    "venv",
+    ".venv",
+]
+
+
+line-length = 150
+indent-width = 4
+target-version = "py311"
+
+[tool.ruff.lint]
+extend-select = ["I"]
+ignore = []
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+detect-same-package = true
+section-order = ["future", "standard-library", "first-party", "local-folder", "third-party"]
+required-imports = ["from __future__ import annotations"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+docstring-code-line-length = "dynamic"
+
+
+

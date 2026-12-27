@@ -1,0 +1,8 @@
+{
+  "release": "models-1",
+  "sha256": {
+    "habitat_masker.onnx": "90cff9d327034fc4bf1c2c993acbf0f2fc262122d1ad1233e00c672bb8549e6e",
+    "object_masker.onnx": "e1acdd25240a97f3873e054a69aed8086cfe88e183c183f473e0b7699786f67b",
+    "tile_cropper.onnx": "48ca98cbf2b3c28b4c2f3d5ba789e8fb933de3af5b44246a60b7491c42d29388"
+  }
+}

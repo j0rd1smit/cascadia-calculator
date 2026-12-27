@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    # On main the deploy runs these checks.
+    branches-ignore: [main]
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # The deploy calls this workflow, and must not be cancelled by a run by hand.
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: python3 ../scripts/check_notes.py
+
+  scorers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: astral-sh/setup-uv@v7
+      - name: Install
+        run: bash scripts/setup_python.sh & python=$!; npm ci --prefix frontend; wait $python
+      - name: Python tests
+        working-directory: training
+        run: .venv/bin/python -m pytest -q
+      - name: Python and TypeScript agree on 300 random boards
+        run: |
+          (cd training && PYTHONPATH=. .venv/bin/python scripts/export_parity.py "$RUNNER_TEMP/parity" --random 300)
+          cd frontend && npm run parity -- "$RUNNER_TEMP/parity"
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The form GitHub Pages gives. A site that works below a path also works at a domain root.
+    env:
+      BASE_PATH: /cascadia-calculator
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Models
+        run: python3 scripts/fetch_models.py
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - run: npm run test:browser
+        working-directory: frontend
