@@ -13,7 +13,7 @@ Training tasks run in `training/` as `invoke <task>`, defined in `training/tasks
 | `train-tile-cropper`, `train-object-masker`, `train-habitat-masker` | submit GPU jobs | AzureML, costs money |
 | `download-model`, `download-all-models` | fetch weights | AzureML read |
 | `export-onnx-models` | export the `.pt` models to ONNX and put them in `frontend/public/onnx/` | local |
-| `release-models` | export, score the labelled boards, publish the ONNX files, write `frontend/models.json`. Only in a public repo | GitHub release, asks first |
+| `release-models` | export, score the labelled boards, publish the ONNX files, write `frontend/models.json` | GitHub release, asks first |
 
 Parity: `python scripts/export_parity.py <folder> --random 300 --requests <files>` in `training/`, then `npx tsx scripts/parity.ts <folder>` in `frontend/`. Run both after any change to either scorer.
 Site evaluation: `npx tsx scripts/evaluate.ts ../dev-data/boards/images [board number ...]` in `frontend/`, 10 to 20 s per board.
