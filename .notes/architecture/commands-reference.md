@@ -5,7 +5,6 @@ Training tasks run in `training/` as `invoke <task>`, defined in `training/tasks
 | Task | Does | Touches |
 |---|---|---|
 | `evaluate` | score the labelled boards with the `.pt` models | local, needs models and photos |
-| `start-prediction-visualizer` | Streamlit viewer | local |
 | `ingest-data` | rotate, predict, upload to Label Studio, then moves the input folder | Label Studio write |
 | `export-label-studio-dataset` | build a new dataset version | Label Studio read |
 | `transform-to-single-tile-per-image-dataset` | crop per tile | local |

@@ -45,12 +45,6 @@ invoke train-habitat-masker --version 9
 invoke evaluate
 ```
 
-## UI
-### Visualize predictions
-```bash
-invoke start-prediction-visualizer
-```
-
 ## Put the models into the site
 To try them locally:
 ```bash

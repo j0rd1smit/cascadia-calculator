@@ -21,6 +21,5 @@
 | `training/cascadia_score_calculator/dataset/`, `training/cascadia_score_calculator/utils/` | YOLO dataset and Label Studio helpers, geometry helpers, plots |
 | `training/scripts/` | ingest, export, train, evaluate: [[commands-reference]] |
 | `training/onnx_yolov8_components/` | NMS and mask-head ONNX graphs, tracked in git |
-| `training/ui/prediction_visualizer.py` | Streamlit viewer, uses the Python scorer |
 
 The Python scorer has three users besides parity: `training/scripts/evaluate_scoring.py`, the Streamlit viewer and the plots.

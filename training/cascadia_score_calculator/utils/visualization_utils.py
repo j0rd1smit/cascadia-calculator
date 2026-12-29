@@ -12,7 +12,6 @@ import matplotlib.pyplot as plt
 from PIL import Image
 from cycler import cycler
 
-from cascadia_score_calculator.perception.bbox import BBox
 from cascadia_score_calculator.score_calculation.data_models.board import Board
 from cascadia_score_calculator.score_calculation.data_models.habitat_type import HabitatType
 from cascadia_score_calculator.score_calculation.data_models.neighbor_direction import NeighborDirection
@@ -166,28 +165,6 @@ class LabelColorMapper:
 
     def __getitem__(self, label: str) -> str:
         return self.get_color(label)
-
-
-def create_bbox_figure(
-        image: Image.Image,
-        bboxes: list[BBox],
-        figsize: tuple[int, int] = (10, 10),
-) -> plt.Figure:
-    fig, ax = plt.subplots(figsize=_get_figsize(image, figsize))
-    ax.imshow(image)
-    ax.axis("off")
-
-    color_iter = get_color_iterator()
-    for bbox in bboxes:
-        draw_bounding_box(
-            plt.gca(),
-            bbox.xyxyn,
-            image_width=image.width,
-            image_height=image.height,
-            color=next(color_iter)
-        )
-
-    return fig
 
 
 def _get_figsize(image: Image.Image, base_figsize: tuple[float, float]) -> tuple[float, float]:

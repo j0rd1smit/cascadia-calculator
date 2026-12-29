@@ -258,13 +258,6 @@ def evaluate(
 
 
 @task
-def start_prediction_visualizer(
-        c: Context,
-):
-    c.run("streamlit run ui/prediction_visualizer.py")
-
-
-@task
 def export_onnx_models(
         c: Context,
 ) -> None:
