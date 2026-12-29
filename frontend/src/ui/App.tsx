@@ -32,7 +32,7 @@ export default function App() {
 
     const menuItems = [
         {href: "https://youtu.be/-_Wsx1XvJgQ", text: "How to use"},
-        {href: "https://github.com/j0rd1smit/cascadia-score-calculator-issues/issues", text: "Report bug"},
+        {href: "https://github.com/j0rd1smit/cascadia-calculator/issues", text: "Report bug"},
         {href: "https://github.com/j0rd1smit/cascadia-calculator", text: "Source code"},
         {href: "https://jordismit.com/about/", text: "About"},
     ]

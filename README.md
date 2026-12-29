@@ -7,7 +7,7 @@ Take a photo of your [Cascadia](https://www.flatout.games/cascadia) board and ge
 - Scores wildlife cards A to D, all five habitats and the majority bonuses, for up to 6 players.
 - Everything runs in your browser. Your photos are not uploaded.
 - Nature tokens and Landmarks points are typed in, a photo does not show them.
-- A wrong score? Correct it in the table, and [report it](https://github.com/j0rd1smit/cascadia-score-calculator-issues/issues).
+- A wrong score? Correct it in the table, and [report it](https://github.com/j0rd1smit/cascadia-calculator/issues).
 
 For a good result, photograph the whole board from above, in good light, with all tiles in view.
 
