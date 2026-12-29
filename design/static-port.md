@@ -12,7 +12,7 @@ Goal: the site is a folder of static files on GitHub Pages, with the same scores
   Tiles, orientation, neighbours, habitat edges, then the 25 scores. A final score can be right by luck.
 - **D4. The TypeScript scorer is plain functions without DOM, OpenCV or Turf.**
   It runs in Node as a script first, and later unchanged in the web worker.
-- **D5. The Python scorer is temporary. It goes in phase 9, once the site runs on TypeScript.**
+- **D5. The Python scorer is temporary. It goes in phase 10, once the site runs on TypeScript.**
   Until then it is the reference, and a rule change touches both sides.
   Parity goes with it. What is worth keeping becomes normal tests.
   Model evaluation then runs through the site's own pipeline, which is what users get.
@@ -61,21 +61,23 @@ The same goes for a large piece of logic inside a phase.
 7. **Hosting.** On GitHub Pages from the new public repo `cascadia-calculator`, at first only at a test address.
    That is `https://jordismit.com/cascadia-calculator/`: `j0rd1smit.github.io` already belongs to the developer's personal site, and project sites follow its domain.
    - Built: license (AGPL-3.0), README, two public test photos, `invoke release-models`, `scripts/fetch_models.py` and the deploy workflow.
-   - Left: reviews of everything that becomes public, then the launch.
+   - Launched on 29 December 2026, after reviews of everything that became public.
 
    Done: the test address scores a photo on a computer, an iPhone and an Android phone.
 8. **Move the domain.** `https://cascadia.jordismit.com/` goes from Azure to Pages.
-   Done: the domain serves the new site over HTTPS for a week without complaints. Then the developer removes the cloud resources.
-9. **Clean up.** Starts after the domain has moved.
-   - Tag the last commit with the Python scorer, so it is easy to find.
-   - Turn the checks into normal tests, then remove the Python scorer, the exporter, the stage fixtures and the parity run:
-     - unit: the rule cases, plus any random board that once exposed a bug
-     - integration: saved detections of the 5 labelled boards in, their labelled scores out
-     - smoke: one photo through the built site in Chrome
-   - Replace `evaluate_scoring.py` with an evaluation of the site's pipeline against the labels. Move or drop the Streamlit viewer and the plots that use the scorer.
-   - Refactor what the port left awkward, remove dead code, and update `CLAUDE.md` and the notes.
+   Done: the domain serves the new site over HTTPS for a week without complaints.
+9. **Remove the cloud resources.** Training runs locally from then on.
+   Done: nothing runs in the cloud, and a model can be trained locally.
+10. **Clean up.** Starts after the domain has moved.
+    - Tag the last commit with the Python scorer, so it is easy to find.
+    - Turn the checks into normal tests, then remove the Python scorer, the exporter, the stage fixtures and the parity run:
+      - unit: the rule cases, plus any random board that once exposed a bug
+      - integration: saved detections of the 5 labelled boards in, their labelled scores out
+      - smoke: one photo through the built site in Chrome
+    - Replace `evaluate_scoring.py` with an evaluation of the site's pipeline against the labels. Move or drop the Streamlit viewer and the plots that use the scorer.
+    - Refactor what the port left awkward, remove dead code, and update `CLAUDE.md` and the notes.
 
-   Done: no scoring code in Python, all TypeScript tests still pass, and a model can still be evaluated.
+    Done: no scoring code in Python, all TypeScript tests still pass, and a model can still be evaluated.
 
 ## Releasing the site and the models
 **The site deploys on every push to `main`:** all checks of CI, then a build with the models named in `frontend/models.json`, then Pages. A failed check leaves the old site online. Work happens on `dev`, so merging to `main` is releasing.

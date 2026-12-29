@@ -1,6 +1,6 @@
 # CLAUDE.md
 Cascadia score calculator: upload a photo of a Cascadia board, get the score for every scoring card.
-Detection and scoring run in the browser. The Python scorer is the reference until phase 9.
+Detection and scoring run in the browser. The Python scorer is the reference until phase 10.
 Direction: a fully static site. Phases and decisions: `design/static-port.md`.
 
 ## Layout
