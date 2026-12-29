@@ -27,4 +27,4 @@ Frontend scripts run in `frontend/` with npm ([[frontend-toolchain]]):
 | `lint`, `typecheck`, `test` | ESLint, tsc over source, tests and scripts, Vitest |
 | `test:browser` | Playwright on the build. Needs `build` first, and the models. Uses the photos in `fixtures/photos/`. About a minute |
 
-CI (`.github/workflows/ci.yml`) runs all of these, pytest and the parity check on every push. On `main`, `.github/workflows/deploy.yml` runs it before it deploys. Its browser job downloads the models of `frontend/models.json`.
+CI (`.github/workflows/ci.yml`) runs all of these, pytest and the parity check on every push. On `main`, `.github/workflows/deploy.yml` runs it, then builds and deploys only when the push changed `frontend/`, `scripts/fetch_models.py`, `training/onnx_yolov8_components/` or the workflow itself. Its browser job downloads the models of `frontend/models.json`.

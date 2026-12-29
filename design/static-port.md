@@ -16,7 +16,7 @@ Goal: the site is a folder of static files on GitHub Pages, with the same scores
   Until then it is the reference, and a rule change touches both sides.
   Parity goes with it. What is worth keeping becomes normal tests.
   Model evaluation then runs through the site's own pipeline, which is what users get.
-- **D6. One branch, `main`.** A push deploys once all checks pass, a failed check leaves the old site online.
+- **D6. One branch, `main`.** A push that changes the site deploys it once all checks pass, a failed check leaves the old site online.
 - **D7. Scoring cards are looked up by animal and letter.**
   The Landmarks expansion adds cards E, F and G. Adding one must be a new function plus a table entry.
   The cards themselves are not part of this port.
@@ -80,7 +80,7 @@ The same goes for a large piece of logic inside a phase.
     Done: no scoring code in Python, all TypeScript tests still pass, and a model can still be evaluated.
 
 ## Releasing the site and the models
-**The site deploys on every push to `main`:** all checks of CI, then a build with the models named in `frontend/models.json`, then Pages. A failed check leaves the old site online. Work happens on `main`, so every push is a release.
+**The site deploys from every push to `main` that changes it:** all checks of CI, then a build with the models named in `frontend/models.json`, then Pages. A push that only touches training runs the checks and skips the build. A failed check leaves the old site online. Work happens on `main`, so every push that changes the site is a release.
 
 **The models are released apart from that**, only when there are new ones. The `.pt` weights stay out of git, only the ONNX files become assets of a GitHub release.
 `frontend/models.json` holds the release name and the SHA-256 of every file. So a new model release changes nothing on the site, until that file reaches `main`.

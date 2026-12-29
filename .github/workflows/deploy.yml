@@ -17,9 +17,32 @@ jobs:
   checks:
     uses: ./.github/workflows/ci.yml
 
+  # Checks run on every push, the site is only rebuilt from a push that changes what it is built from.
+  # A push after a failed deploy compares against that failed push: run this workflow by hand then.
+  site-changed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = push ] && git cat-file -e "$BEFORE^{commit}" 2> /dev/null &&
+            git diff --quiet "$BEFORE" HEAD -- frontend scripts/fetch_models.py training/onnx_yolov8_components .github/workflows/deploy.yml; then
+            echo changed=false >> "$GITHUB_OUTPUT"
+          else
+            echo changed=true >> "$GITHUB_OUTPUT"
+          fi
+
   build:
-    needs: checks
-    if: github.ref == 'refs/heads/main'
+    needs: [checks, site-changed]
+    if: github.ref == 'refs/heads/main' && needs.site-changed.outputs.changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

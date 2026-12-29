@@ -16,7 +16,7 @@ Direction: a fully static site. Phases and decisions: `design/static-port.md`.
 - Never run anything that touches Roboflow or Label Studio without the developer's OK in this session. Per command: `.notes/architecture/commands-reference.md`.
 - Never git track board photos other than the two in `fixtures/photos/`, nor trained weights (`.pt`), `.env` or `config.json`.
 - Never git track personal information.
-- Work on `main`. A push deploys the site once all checks pass.
+- Work on `main`. A push that changes the site deploys it once all checks pass.
 - Never force-push a branch with an open PR.
 
 ## Where knowledge lives
