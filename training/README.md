@@ -1,6 +1,13 @@
 # Training
 Everything around the models: datasets, labelling, training and evaluation. The site itself is in `frontend/`.
 
+## Setup
+Python 3.13 with uv. `uv sync` installs the scorer and its tests, add the groups you need: `training`, `export`, `label-studio`, `roboflow`, `notebooks`.
+```bash
+uv sync --group training --group export
+source .venv/bin/activate
+```
+
 ## Ingest new data
 Make sure you have images in `new_data/01_raw`
 ```bash
@@ -23,13 +30,10 @@ invoke export-label-studio-dataset
 
 
 ## Train
-On this machine, on the GPU of a Mac (MPS) when there is one. It needs the training packages:
-```bash
-poetry install --with training
-```
+On this machine, on the GPU of a Mac (MPS) when there is one. Needs the `training` group.
 
 Each run stores its best weights as the newest version in `models/<model name>/`, which export and evaluate use.
-`--epochs 1` is a quick try, delete its version folder afterwards.
+`--epochs 1` only checks that a run works, its fitness is near 0. Delete its version folder afterwards.
 ```bash
 invoke train-tile-cropper --version 8
 invoke train-object-masker --version 9

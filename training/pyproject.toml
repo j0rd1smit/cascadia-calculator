@@ -1,51 +1,56 @@
-[tool.poetry]
+[project]
 name = "cascadia-score-calculator"
 version = "0.1.0"
 description = ""
-authors = ["Jordi Smit <j0rd1smit@users.noreply.github.com>"]
+authors = [{ name = "Jordi Smit", email = "j0rd1smit@users.noreply.github.com" }]
 license = "AGPL-3.0-only"
 readme = "README.md"
-packages = [{ include = "cascadia_score_calculator" }]
+requires-python = "==3.13.*"
+dependencies = [
+    "pillow>=13.0.0",
+    "numpy>=2.6.0",
+    "shapely>=2.2.0",
+    "tqdm>=4.70.2",
+    "invoke>=3.0.3",
+    "imagehash>=5.0.3",
+    "python-dotenv>=1.2.5",
+    "pyyaml>=6.0.5",
+]
 
-[tool.poetry.dependencies]
-python = "3.11.*"
-pillow = "^10.2.0"
-numpy = "1.23.5"
-shapely = "^2.0.2"
-tqdm = "^4.66.2"
-invoke = "^2.2.0"
-imagehash = "^4.3.1"
-python-dotenv = "^1.0.1"
-pyyaml = "^6.0.2"
-
-[tool.poetry.group.training.dependencies]
-opencv-contrib-python = "^4.10.0.84"
-ultralytics = "^8.2.66"
-matplotlib = "^3.8.2"
-scikit-learn = "^1.5.1"
-
-[tool.poetry.group.dev.dependencies]
-jupyter = "^1.0.0"
-ruff = "^0.2.2"
-pytest = "^8.0"
-
-[tool.poetry.group.export.dependencies]
-onnx = "^1.12.0"
-tensorflow = ">=2.0.0, <2.17.0"
-tensorflowjs = ">=4.0.0"
-h5py = "3.11.0"
-flatbuffers = ">=23.5.26,<100"
-tensorflow-decision-forests = "1.9.0"
-
-[tool.poetry.group.roboflow.dependencies]
-roboflow = "^1.1.30"
-
-[tool.poetry.group.labe_studio.dependencies]
-label-studio-sdk = "^0.0.34"
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+notebooks = [
+    "jupyter>=1.1.1",
+]
+training = [
+    "opencv-contrib-python>=5.1.0.95",
+    "ultralytics>=8.4.265",
+    "matplotlib>=3.11.2",
+    "scikit-learn>=1.10.0",
+    "seaborn>=0.13.2",
+    "pandas>=3.1.2",
+]
+export = [
+    "onnx>=1.24.0",
+    "onnxslim>=0.1.101",
+]
+roboflow = [
+    "roboflow>=1.7.5",
+]
+label-studio = [
+    "label-studio-sdk>=2.1.6",
+]
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "cascadia_score_calculator"
+module-root = ""
 
 [tool.ruff]
 # Exclude a variety of commonly ignored directories.
@@ -82,7 +87,7 @@ exclude = [
 
 line-length = 150
 indent-width = 4
-target-version = "py311"
+target-version = "py313"
 
 [tool.ruff.lint]
 extend-select = ["I"]

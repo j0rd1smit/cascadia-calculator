@@ -16,7 +16,7 @@ once() {
 }
 
 python_env() {
-  once training/.venv/.setup-done "bash scripts/setup_python.sh" training/poetry.lock scripts/setup_python.sh
+  once training/.venv/.setup-done "bash scripts/setup_python.sh" training/uv.lock scripts/setup_python.sh
 }
 
 node_modules() {

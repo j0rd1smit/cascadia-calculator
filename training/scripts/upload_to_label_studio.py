@@ -7,7 +7,7 @@ import imagehash
 import tqdm
 from dotenv import load_dotenv
 from PIL import Image
-from label_studio_sdk import Project
+from label_studio_sdk._legacy.project import Project
 
 from cascadia_score_calculator.dataset.yolo_dataset import YoloDataset
 from cascadia_score_calculator.utils.label_studio_utils import get_label_studio_client

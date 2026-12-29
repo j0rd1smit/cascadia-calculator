@@ -9,7 +9,7 @@ import imagehash
 import yaml
 from PIL import Image
 from dotenv import load_dotenv
-from label_studio_sdk import Project
+from label_studio_sdk._legacy.project import Project
 
 from cascadia_score_calculator.dataset.yolo_segmentation_label import YoloSegmentationLabel
 from cascadia_score_calculator.utils.label_studio_utils import get_label_studio_client, get_latest_annotation
