@@ -3,7 +3,7 @@ from __future__ import annotations
 import datetime
 import os
 import shutil
-from concurrent.futures import ThreadPoolExecutor
+import tempfile
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -18,6 +18,7 @@ ROOT_DIR = Path(__file__).parent.absolute()
 LABEL_STUDIO_IMAGE_STORAGE_PATH = (ROOT_DIR / "label-studio" / "datasets" / "cascadia").absolute()
 DATASETS_DIR = ROOT_DIR / "datasets"
 MODEL_DIR = ROOT_DIR / "models"
+RUNS_DIR = ROOT_DIR / "runs"
 EVALUATIONS_DIR = ROOT_DIR / "evaluations"
 SINGLE_TILE_IMAGE_DATASET_PREFIX = "single_tile_per_image"
 
@@ -155,119 +156,88 @@ def transform_to_single_tile_per_image_dataset(
     c.run(cmd)
 
 
-@task
-def upload_dataset_to_azureml(
-        c: Context,
-        dataset: str,
-) -> None:
-    dataset_path = ROOT_DIR / "datasets" / dataset
-    assert dataset_path.is_dir(), f"Path {dataset_path} is not a directory"
-    c.run(f"python scripts/upload_dataset_on_azureml.py --name {dataset} --path {dataset_path}")
-
-
-@task
+@task(help={"epochs": "fewer for a quick try"})
 def train_tile_cropper(
         c: Context,
         version: int,
-        azureml_version: int = 1,
+        epochs: int = 250,
 ) -> None:
-    c.run(f"""
-    python scripts/submit_cropper_job.py \
-    --dataset_name "cascadia_labelstudio-{version}" \
-    --experiment_name "tile_cropper_small" \
-    --dataset_version {azureml_version} \
-    --imgsz 960 \
-    --epochs 250 \
-    --keep_label tile \
-    --model_size n \
-    --close_mosaic_factor 0.1 \
-    --gpu
-    """.strip()
-          )
+    _train(
+        c,
+        model_name=f"tile_cropper_small-cascadia_labelstudio-{version}-cropper-tile",
+        dataset=f"cascadia_labelstudio-{version}",
+        task="detect",
+        imgsz=960,
+        epochs=epochs,
+        close_mosaic_factor=0.1,
+        keep_labels=["tile"],
+    )
 
 
-@task
+@task(help={"epochs": "fewer for a quick try"})
 def train_object_masker(
         c: Context,
         version: int = 1,
-        azureml_version: int = 1,
+        epochs: int = 400,
 ) -> None:
-    c.run(f"""
-    python scripts/submit_segmentation_training_job.py \
-    --experiment_name "object_masker_small" \
-    --dataset_name "cascadia_labelstudio-{version}-single_tile_per_image-0_1-overlap" \
-    --dataset_version {azureml_version} \
-    --epochs 400 \
-    --imgsz 480 \
-    --model_size n \
-    --close_mosaic_factor 0.25 \
-    --gpu \
-    --keep_label "tile" \
-    --keep_label "arrow" \
-    --keep_label "{TokenType.wapiti.value}" \
-    --keep_label "{TokenType.hawk.value}" \
-    --keep_label "{TokenType.fox.value}" \
-    --keep_label "{TokenType.bear.value}" \
-    --keep_label "{TokenType.salmon.value}"
-    """.strip()
-          )
+    _train(
+        c,
+        model_name=f"object_masker_small-cascadia_labelstudio-{version}-single_tile_per_image-0_1-overlap-segment",
+        dataset=f"cascadia_labelstudio-{version}-single_tile_per_image-0_1-overlap",
+        task="segment",
+        imgsz=480,
+        epochs=epochs,
+        close_mosaic_factor=0.25,
+        keep_labels=["tile", "arrow"] + [token.value for token in
+                                          (TokenType.wapiti, TokenType.hawk, TokenType.fox, TokenType.bear, TokenType.salmon)],
+    )
 
 
-@task
+@task(help={"epochs": "fewer for a quick try"})
 def train_habitat_masker(
         c: Context,
         version: int,
-        azureml_version: int = 1,
+        epochs: int = 400,
 ) -> None:
-    c.run(f"""
-    python scripts/submit_segmentation_training_job.py \
-    --experiment_name "habitat_masker_small" \
-    --dataset_name "cascadia_labelstudio-{version}-single_tile_per_image-0_1-overlap" \
-    --dataset_version {azureml_version} \
-    --epochs 400 \
-    --imgsz 480 \
-    --model_size n \
-    --close_mosaic_factor 0.25 \
-    --gpu \
-    --keep_label "{HabitatType.FOREST.value}" \
-    --keep_label "{HabitatType.RIVER.value}" \
-    --keep_label "{HabitatType.WETLAND.value}" \
-    --keep_label "{HabitatType.PRAIRIE.value}" \
-    --keep_label "{HabitatType.MOUNTAIN.value}"
-    """.strip()
-          )
+    _train(
+        c,
+        model_name=f"habitat_masker_small-cascadia_labelstudio-{version}-single_tile_per_image-0_1-overlap-segment",
+        dataset=f"cascadia_labelstudio-{version}-single_tile_per_image-0_1-overlap",
+        task="segment",
+        imgsz=480,
+        epochs=epochs,
+        close_mosaic_factor=0.25,
+        keep_labels=[habitat.value for habitat in
+                     (HabitatType.FOREST, HabitatType.RIVER, HabitatType.WETLAND, HabitatType.PRAIRIE, HabitatType.MOUNTAIN)],
+    )
 
 
-@task
-def download_model(
+def _train(
         c: Context,
-        model: str,
+        model_name: str,
+        dataset: str,
+        task: str,
+        imgsz: int,
+        epochs: int,
+        close_mosaic_factor: float,
+        keep_labels: list[str],
 ) -> None:
-    c.run(f"""
-    python scripts/download_model.py \
-    --model "{model}" \
-    --output_folder "{MODEL_DIR}"
-    """.strip()
-          )
-
-
-@task
-def download_all_models(
-        c: Context,
-) -> None:
-    model_names = [
-        os.environ["TILE_CROPPER_MODEL_NAME"],
-        os.environ["OBJECT_MASKER_MODEL_NAME"],
-        os.environ["HABITAT_MASKER_MODEL_NAME"]
-    ]
-
-    with ThreadPoolExecutor() as executor:
-        # Submit tasks to the executor.
-        futures = [executor.submit(download_model, c, model_name) for model_name in model_names]
-
-        # Wait for all futures to complete.
-        for future in futures:
-            future.result()
+    """Trains on this machine and stores the best weights as the newest version in models/."""
+    with tempfile.TemporaryDirectory() as data_path:
+        keep = " ".join(f'--keep "{label}"' for label in keep_labels)
+        c.run(f'python scripts/remap_dataset.py --input_folder "{DATASETS_DIR / dataset}" --output_folder "{data_path}" {keep}')
+        c.run(f"""
+        python scripts/train_yolo.py \
+        --data_path "{data_path}" \
+        --task {task} \
+        --imgsz {imgsz} \
+        --epochs {epochs} \
+        --model_size n \
+        --close_mosaic_factor {close_mosaic_factor} \
+        --model_name "{model_name}" \
+        --models_folder "{MODEL_DIR}" \
+        --runs_folder "{RUNS_DIR}"
+        """.strip())
 
 
 @task

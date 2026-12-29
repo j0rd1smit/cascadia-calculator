@@ -9,9 +9,7 @@ Training tasks run in `training/` as `invoke <task>`, defined in `training/tasks
 | `ingest-data` | rotate, predict, upload to Label Studio, then moves the input folder | Label Studio write |
 | `export-label-studio-dataset` | build a new dataset version | Label Studio read |
 | `transform-to-single-tile-per-image-dataset` | crop per tile | local |
-| `upload-dataset-to-azureml` | upload a dataset | AzureML write |
-| `train-tile-cropper`, `train-object-masker`, `train-habitat-masker` | submit GPU jobs | AzureML, costs money |
-| `download-model`, `download-all-models` | fetch weights | AzureML read |
+| `train-tile-cropper`, `train-object-masker`, `train-habitat-masker` | train on this machine, MPS on a Mac, and store `best.pt` as the newest version in `training/models/`. Needs `poetry install --with training` | local, hours |
 | `export-onnx-models` | export the `.pt` models to ONNX and put them in `frontend/public/onnx/` | local |
 | `release-models` | export, score the labelled boards, publish the ONNX files, write `frontend/models.json` | GitHub release, asks first |
 

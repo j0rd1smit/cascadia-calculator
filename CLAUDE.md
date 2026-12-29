@@ -6,19 +6,18 @@ Direction: a fully static site. Phases and decisions: `design/static-port.md`.
 ## Layout
 - `frontend/`: React + TypeScript app, ONNX inference in a web worker.
 - `training/cascadia_score_calculator/score_calculation/`: the Python scorer, the reference for the TypeScript port.
-- `training/` (the rest): YOLO training on AzureML, Label Studio dataset tooling, model evaluation.
+- `training/` (the rest): YOLO training, Label Studio dataset tooling, model evaluation.
 - `fixtures/`: rule cases and labelled boards, shared by the Python and TypeScript tests.
 - `design/`: where the system is heading.
 - `dev-data/`: git-ignored models, photos and annotations. What and how: `.notes/architecture/data-and-models.md`.
 - File by file: `.notes/architecture/code-map.md`.
 
 ## Safety
-- Never run anything that touches Azure, AzureML, Roboflow or Label Studio without the developer's OK in this session. Per command: `.notes/architecture/commands-reference.md`.
+- Never run anything that touches Roboflow or Label Studio without the developer's OK in this session. Per command: `.notes/architecture/commands-reference.md`.
 - Never git track board photos other than the two in `fixtures/photos/`, nor trained weights (`.pt`), `.env` or `config.json`.
 - Never git track personal information.
-- Work on `dev` or a branch from it. Never commit or push to `main`.
+- Work on `main`. A push deploys the site once all checks pass.
 - Never force-push a branch with an open PR.
-- Merging to `main` is always the developer's.
 
 ## Where knowledge lives
 | what | where | lifetime |

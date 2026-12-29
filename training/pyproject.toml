@@ -37,12 +37,6 @@ h5py = "3.11.0"
 flatbuffers = ">=23.5.26,<100"
 tensorflow-decision-forests = "1.9.0"
 
-[tool.poetry.group.azureml.dependencies]
-azure-identity = "^1.15.0"
-mlflow-skinny = "^2.10.2"
-azure-ai-ml = "^1.13.0"
-azureml-mlflow = "^1.45.0"
-
 [tool.poetry.group.roboflow.dependencies]
 roboflow = "^1.1.30"
 

@@ -1,13 +1,13 @@
 from __future__ import annotations
 
+import shutil
 import tempfile
 from argparse import ArgumentParser, Namespace
 from pathlib import Path
 
-import mlflow
 import torch
 import yaml
-from ultralytics import YOLO, settings
+from ultralytics import YOLO
 
 from cascadia_score_calculator.dataset.yolo_dataset import YoloDataset
 from cascadia_score_calculator.perception.bbox import BBox
@@ -59,7 +59,6 @@ def main() -> None:
         "close_mosaic": int(epochs * (1 - args.close_mosaic_factor)),
     }
 
-    settings.update({"mlflow": args.use_mlflow})
     model = YOLO(base_model, task=args.task)
 
     dataset_yaml_path = f"{args.data_path}/data.yaml"
@@ -68,19 +67,6 @@ def main() -> None:
         dataset_metadata = yaml.safe_load(f)
         n_classes = dataset_metadata["nc"]
         single_cls = n_classes == 1
-
-    mlflow.log_param("base_model", base_model)
-    mlflow.log_param("img_size", imgsz)
-    mlflow.log_param("n_epochs", epochs)
-    mlflow.log_param("use_cache", cache)
-    mlflow.log_param("dropout_p", dropout)
-    mlflow.log_param("batch_size", batch)
-    mlflow.log_param("use_single_cls", single_cls)
-    mlflow.log_param("use_test_time_augmentation", use_test_time_augmentation)
-    for key, value in data_aug.items():
-        mlflow.log_param(f"data_aug/{key}", value)
-
-    run_id = mlflow.active_run().info.run_id
 
     metrics = model.train(
         data=dataset_yaml_path,
@@ -105,63 +91,31 @@ def main() -> None:
         device=device,
         augment=use_test_time_augmentation,
         close_mosaic=data_aug["close_mosaic"],
+        project=args.runs_folder,
     )
 
-    with mlflow.start_run(run_id=run_id):
-        mlflow.log_metric("fitness", metrics.fitness)
-        if epochs > 50:
-            log_miscassifications(task, model, dataset_yaml_path)
+    run_folder = Path(model.trainer.save_dir)
+    print(f"fitness: {metrics.fitness}")
+    if epochs > 50:
+        log_miscassifications(task, model, dataset_yaml_path, run_folder / "misclassifications")
 
-    selection_metric = "fitness" if task == "detect" else "mean_iou/val"
-    register_model_if_better(run_id, selection_metric=selection_metric)
-
-
-def register_model_if_better(run_id: str, selection_metric: str = "fitness") -> None:
-    client = mlflow.tracking.MlflowClient()
-    current_run = client.get_run(run_id)
-    experiment_id = current_run.info.experiment_id
-    experiment = client.get_experiment(experiment_id)
-    model_name = experiment.name
-
-    models = client.search_model_versions(f"name='{model_name}'")
-    if len(models) == 0:
-        print(f"No previous models found for '{model_name}'. Registering new model.")
-        _register_model(run_id, model_name)
-        return
-
-    latest_model = max(models, key=lambda model: model.version)
-    latest_model_run_id = latest_model.run_id
-    latest_model_run = client.get_run(latest_model_run_id)
-    latest_model_metric = latest_model_run.data.metrics.get(selection_metric, None)
-
-    current_run = client.get_run(run_id)
-    current_run_metric = current_run.data.metrics.get(selection_metric, None)
-
-    if current_run_metric is None:
-        print(f"Current run does not have a metric '{selection_metric}'. Not registering new model for '{model_name}'.")
-        return
-    if latest_model_metric is None:
-        print(f"Latest model does not have a metric '{selection_metric}'. Registering new model for '{model_name}'.")
-        _register_model(run_id, model_name)
-        return
-    if current_run_metric > latest_model_metric:
-        print(
-            f"New model is better than the previous one ({current_run_metric} > {latest_model_metric}). Registering new model for '{model_name}'.")
-        _register_model(run_id, model_name)
-        return
-
-    print(
-        f"New model is worse than the previous one ({current_run_metric} <= {latest_model_metric}). Not registering new model for '{model_name}'.")
+    version_folder = store_model(run_folder / "weights" / "best.pt", Path(args.models_folder) / args.model_name)
+    print(f"Stored as {version_folder}, export and evaluate use the newest version.")
 
 
-def _register_model(run_id: str, model_name: str) -> None:
-    mlflow.register_model(f"runs:/{run_id}/weights", model_name)
+def store_model(weights: Path, model_folder: Path) -> Path:
+    versions = [int(path.name) for path in model_folder.glob("*") if path.name.isdigit()]
+    version_folder = model_folder / str(max(versions, default=0) + 1)
+    (version_folder / "weights").mkdir(parents=True)
+    shutil.copy(weights, version_folder / "weights" / "best.pt")
+    return version_folder
 
 
 def log_miscassifications(
         task: str,
         model: YOLO,
         dataset_yaml_path: str | Path,
+        output_folder: Path,
         iou_threshold=0.5,
         conf_threshold=0.5,
 ) -> None:
@@ -173,7 +127,6 @@ def log_miscassifications(
         predicted_labels = []
         true_labels = []
         dataset = datasets[dataset_type]
-        mlflow.log_param(f"has_containment_fractions/{dataset_type}", dataset.has_containment_fractions)
         for item in dataset:
             image = item["image"]
             labels = item["labels"]
@@ -197,9 +150,7 @@ def log_miscassifications(
                     title = f"{dataset_type}/{image_stem}"
                     figure = visualize_misclassifications(image, prediction, true_label, title=title)
 
-                    mlflow.log_figure(figure, f"misclassifications/{dataset_type}/{image_stem}-{idx}.jpg")
-                    figure.clear()
-                    plt.close(figure)
+                    _save_figure(figure, output_folder / dataset_type / f"{image_stem}-{idx}.jpg")
 
             elif task == "segment":
                 prediction_masks = MaskPrediction.from_ultralytics_result(result)
@@ -230,22 +181,23 @@ def log_miscassifications(
                     true_label_mask = true_label.to_mask_prediction() if true_label is not None else None
                     figure = visualize_misclassifications(image, prediction, true_label_mask, title=title)
 
-                    mlflow.log_figure(figure, f"misclassifications/{dataset_type}/{image_stem}-{idx}.jpg")
-                    figure.clear()
-                    plt.close(figure)
+                    _save_figure(figure, output_folder / dataset_type / f"{image_stem}-{idx}.jpg")
 
             else:
                 raise ValueError(f"Invalid task: {task}")
 
         if len(ious) > 0:
             # TODO build a confusion matrix
-            mlflow.log_metric(f"mean_iou/{dataset_type}", sum(ious) / len(ious))
-            mlflow.log_metric(f"classification_accuracy/{dataset_type}", accuracy_score(true_labels, predicted_labels))
+            print(f"mean_iou/{dataset_type}: {sum(ious) / len(ious)}")
+            print(f"classification_accuracy/{dataset_type}: {accuracy_score(true_labels, predicted_labels)}")
+            _save_figure(plot_confusion_matrix(true_labels, predicted_labels), output_folder / f"confusion_matrix-{dataset_type}.jpg")
 
-            fig = plot_confusion_matrix(true_labels, predicted_labels)
-            mlflow.log_figure(fig, f"misclassifications/confusion_matrix-{dataset_type}.jpg")
-            fig.clear()
-            plt.close(fig)
+
+def _save_figure(figure: plt.Figure, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(path)
+    figure.clear()
+    plt.close(figure)
 
 
 
@@ -263,7 +215,9 @@ def get_device() -> str | int:
 def parse_args() -> Namespace:
     parser = ArgumentParser()
     parser.add_argument("--data_path", type=str, required=True)
-    parser.add_argument("--no_mlflow", action="store_false", default=True, dest="use_mlflow")
+    parser.add_argument("--model_name", type=str, required=True)
+    parser.add_argument("--models_folder", type=str, required=True)
+    parser.add_argument("--runs_folder", type=str, required=True)
     parser.add_argument("--task", type=str, required=True, choices=["detect", "segment"])
     parser.add_argument("--imgsz", type=int, required=True, choices=[320, 480, 640, 960, 1120, 1280])
     parser.add_argument("--model_size", type=str, required=True, choices=["n", "s", "m", "l", "x"])

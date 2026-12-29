@@ -6,7 +6,6 @@
 .env*
 !.env.example
 config.json
-.azureml/
 *.pem
 *.key
 *.pt
@@ -21,7 +20,6 @@ config.json
 !/fixtures/photos/board-2.jpg
 !/frontend/public/*.jpg
 _justme/
-mlruns/
 processed_data/
 /datasets/
 /models/

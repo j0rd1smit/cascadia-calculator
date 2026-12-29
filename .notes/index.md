@@ -4,7 +4,7 @@ One line per note. Grep, then open only what you need. Rules: `.notes/CLAUDE.md`
 
 ## Index
 .notes/architecture/code-map.md: what lives where in `frontend/` and `training/`.
-.notes/architecture/commands-reference.md: every invoke task, npm script and CI, which ones touch Azure or other services.
+.notes/architecture/commands-reference.md: every invoke task, npm script and CI, which ones touch other services.
 .notes/architecture/perception-pipeline.md: photo to masks in browser and Python, score request shape, where the pipelines differ, measured accuracy of both, which photos fail and why.
 .notes/architecture/scoring-pipeline.md: masks to scores: flattening, hex grid placement, neighbours, habitat sides, thresholds, the two implementations.
 .notes/architecture/data-and-models.md: files outside git, which ONNX files are deployed with checksums, the labelled boards.

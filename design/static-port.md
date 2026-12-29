@@ -16,7 +16,7 @@ Goal: the site is a folder of static files on GitHub Pages, with the same scores
   Until then it is the reference, and a rule change touches both sides.
   Parity goes with it. What is worth keeping becomes normal tests.
   Model evaluation then runs through the site's own pipeline, which is what users get.
-- **D6. One branch, `dev`.** `main` changes only when everything works.
+- **D6. One branch, `main`.** A push deploys once all checks pass, a failed check leaves the old site online.
 - **D7. Scoring cards are looked up by animal and letter.**
   The Landmarks expansion adds cards E, F and G. Adding one must be a new function plus a table entry.
   The cards themselves are not part of this port.
@@ -65,8 +65,8 @@ The same goes for a large piece of logic inside a phase.
 
    Done: the test address scores a photo on a computer, an iPhone and an Android phone.
 8. **Move the domain.** `https://cascadia.jordismit.com/` goes from Azure to Pages.
-   Done: the domain serves the new site over HTTPS for a week without complaints.
-9. **Remove the cloud resources.** Training runs locally from then on.
+   Done: the domain serves the new site over HTTPS for a week without complaints. Moved on 29 December 2026.
+9. **Remove the cloud resources.** Training runs locally from then on. The AzureML code is gone since 29 December 2026.
    Done: nothing runs in the cloud, and a model can be trained locally.
 10. **Clean up.** Starts after the domain has moved.
     - Tag the last commit with the Python scorer, so it is easy to find.
@@ -80,7 +80,7 @@ The same goes for a large piece of logic inside a phase.
     Done: no scoring code in Python, all TypeScript tests still pass, and a model can still be evaluated.
 
 ## Releasing the site and the models
-**The site deploys on every push to `main`:** all checks of CI, then a build with the models named in `frontend/models.json`, then Pages. A failed check leaves the old site online. Work happens on `dev`, so merging to `main` is releasing.
+**The site deploys on every push to `main`:** all checks of CI, then a build with the models named in `frontend/models.json`, then Pages. A failed check leaves the old site online. Work happens on `main`, so every push is a release.
 
 **The models are released apart from that**, only when there are new ones. The `.pt` weights stay out of git, only the ONNX files become assets of a GitHub release.
 `frontend/models.json` holds the release name and the SHA-256 of every file. So a new model release changes nothing on the site, until that file reaches `main`.

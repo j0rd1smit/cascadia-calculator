@@ -22,36 +22,23 @@ invoke export-label-studio-dataset
 ```
 
 
-## Upload dataset to azureml
+## Train
+On this machine, on the GPU of a Mac (MPS) when there is one. It needs the training packages:
 ```bash
-invoke upload-dataset-to-azureml --dataset "cascadia-n"
+poetry install --with training
 ```
 
-## Submit training job
-### Tile cropper
+Each run stores its best weights as the newest version in `models/<model name>/`, which export and evaluate use.
+`--epochs 1` is a quick try, delete its version folder afterwards.
 ```bash
-invoke train-tile-cropper --version 7
-```
-### Object masker
-```bash
-invoke train-object-masker --version 7
-```
-
-### Habitat masker
-```bash
-invoke train-habitat-masker --version 7
+invoke train-tile-cropper --version 8
+invoke train-object-masker --version 9
+invoke train-habitat-masker --version 9
 ```
 
 ## Evaluate
 ```bash
 invoke evaluate
-```
-
-## Models
-
-### Download all models
-```bash
-invoke download-all-models
 ```
 
 ## UI
